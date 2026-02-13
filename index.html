@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>adzhar.me | 3D Realistic Space Portfolio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&family=Noto+Sans+JP:wght@400;700&family=Noto+Sans+KR:wght@400;700&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', 'Noto Sans JP', 'Noto Sans KR', sans-serif;
+            margin: 0;
+            background-color: #020617;
+            color: #f8fafc;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .glass-card {
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .glass-card:hover {
+            border-color: rgba(59, 130, 246, 0.5);
+            transform: translateY(-5px);
+        }
+
+        .text-glow {
+            text-shadow: 0 0 15px rgba(59, 130, 246, 0.6);
+        }
+
+        section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 80px 24px;
+        }
+
+        .content-overlay {
+            position: relative;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .content-overlay * {
+            pointer-events: auto;
+        }
+
+        .lang-btn.active {
+            background-color: #3b82f6;
+            color: white;
+            border-color: #60a5fa;
+        }
+
+        .rtl {
+            direction: rtl;
+            text-align: right;
+        }
+
+        input, textarea {
+            background: rgba(30, 41, 59, 0.5) !important;
+            border: 1px solid rgba(59, 130, 246, 0.2) !important;
+            color: white !important;
+        }
+    </style>
+</head>
+<body id="body-tag">
+
+    <div id="canvas-container"></div>
+
+    <div class="content-overlay" id="main-content">
+        <!-- Navigasi -->
+        <nav class="fixed top-0 w-full bg-slate-950/40 backdrop-blur-md z-50 border-b border-blue-900/30">
+            <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-4">
+                <div class="font-bold text-xl text-blue-400 tracking-tighter flex items-center gap-2">
+                    <i data-lucide="rocket" class="w-6 h-6"></i> adzhar.me
+                </div>
+                
+                <div class="hidden lg:flex gap-6 text-xs font-medium uppercase tracking-widest">
+                    <a href="#hero" class="hover:text-blue-400 transition-colors nav-home">Beranda</a>
+                    <a href="#skills" class="hover:text-blue-400 transition-colors nav-skills">Keahlian</a>
+                    <a href="#projects" class="hover:text-blue-400 transition-colors nav-projects">Proyek</a>
+                    <a href="#contact" class="hover:text-blue-400 transition-colors nav-contact">Kontak</a>
+                </div>
+
+                <div class="flex flex-wrap bg-slate-900/80 p-1 rounded-xl text-[9px] border border-blue-800 shrink-0 gap-1">
+                    <button onclick="changeLang('id')" id="btn-id" class="lang-btn active px-2 py-1 rounded-md transition-all border border-transparent">ID</button>
+                    <button onclick="changeLang('en')" id="btn-en" class="lang-btn px-2 py-1 rounded-md transition-all border border-transparent">EN</button>
+                    <button onclick="changeLang('jp')" id="btn-jp" class="lang-btn px-2 py-1 rounded-md transition-all border border-transparent">JP</button>
+                    <button onclick="changeLang('kr')" id="btn-kr" class="lang-btn px-2 py-1 rounded-md transition-all border border-transparent">KR</button>
+                    <button onclick="changeLang('de')" id="btn-de" class="lang-btn px-2 py-1 rounded-md transition-all border border-transparent">DE</button>
+                    <button onclick="changeLang('ar')" id="btn-ar" class="lang-btn px-2 py-1 rounded-md transition-all border border-transparent">AR</button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Bagian 1: Hero -->
+        <section id="hero" class="text-center">
+            <div class="max-w-4xl px-4">
+                <h1 class="text-5xl md:text-8xl font-extrabold mb-6 tracking-tight text-white text-glow" id="hero-title">
+                    Maulana Adzhar
+                </h1>
+                <p class="text-lg md:text-2xl text-slate-300 leading-relaxed mb-10 max-w-2xl mx-auto" id="hero-desc">
+                    Lulusan SMK Cyber Media Jakarta. Pakar Infrastruktur Jaringan & Pengembang Antarmuka Web 3D masa depan.
+                </p>
+                <div class="flex flex-wrap justify-center gap-4">
+                    <a href="#projects" class="bg-blue-600 text-white px-8 py-4 rounded-2xl font-bold hover:bg-blue-500 transition-all shadow-lg shadow-blue-900/20" id="btn-projects">Mulai Eksplorasi</a>
+                    <a href="#contact" class="glass-card px-8 py-4 rounded-2xl font-bold hover:bg-slate-800 transition-all border border-slate-700" id="btn-contact-hero">Hubungi Saya</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bagian 2: Skills -->
+        <section id="skills">
+            <div class="max-w-6xl w-full">
+                <h2 class="text-4xl font-bold mb-16 text-center text-blue-400" id="skills-title">Kemampuan Teknis</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="p-10 rounded-[2.5rem] glass-card border-t-4 border-t-blue-500">
+                        <i data-lucide="wifi" class="text-blue-400 mb-6 w-12 h-12"></i>
+                        <h3 class="text-2xl font-bold mb-4" id="skill-1-title">Networking</h3>
+                        <p class="text-slate-400 leading-relaxed" id="skill-1-desc">Manajemen jaringan Cisco & Mikrotik tingkat lanjut untuk sekolah dan industri.</p>
+                    </div>
+                    <div class="p-10 rounded-[2.5rem] glass-card border-t-4 border-t-purple-500">
+                        <i data-lucide="cpu" class="text-purple-400 mb-6 w-12 h-12"></i>
+                        <h3 class="text-2xl font-bold mb-4" id="skill-2-title">Modern Web</h3>
+                        <p class="text-slate-400 leading-relaxed" id="skill-2-desc">Pengembangan situs interaktif menggunakan React, Tailwind, dan library 3D terbaru.</p>
+                    </div>
+                    <div class="p-10 rounded-[2.5rem] glass-card border-t-4 border-t-cyan-500">
+                        <i data-lucide="activity" class="text-cyan-400 mb-6 w-12 h-12"></i>
+                        <h3 class="text-2xl font-bold mb-4" id="skill-3-title">System Monitoring</h3>
+                        <p class="text-slate-400 leading-relaxed" id="skill-3-desc">Pemantauan infrastruktur IT secara real-time untuk performa maksimal.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bagian 3: Projects -->
+        <section id="projects">
+            <div class="max-w-6xl w-full">
+                <h2 class="text-4xl font-bold mb-12 text-center text-blue-400" id="projects-title">Proyek Unggulan</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="glass-card p-6 rounded-3xl flex flex-col gap-4">
+                        <div class="h-40 bg-blue-900/20 rounded-2xl border border-blue-500/20 flex items-center justify-center">
+                            <i data-lucide="box" class="w-12 h-12 text-blue-400 opacity-50"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold mb-2 p1-t">Space Portfolio 3D</h3>
+                            <p class="text-slate-400 text-xs mb-4 p1-d">Eksperimen antarmuka web masa depan dengan navigasi objek 3D interaktif.</p>
+                        </div>
+                    </div>
+                    <div class="glass-card p-6 rounded-3xl flex flex-col gap-4">
+                        <div class="h-40 bg-cyan-900/20 rounded-2xl border border-cyan-500/20 flex items-center justify-center">
+                            <i data-lucide="wifi" class="w-12 h-12 text-cyan-400 opacity-50"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold mb-2 p2-t">Enterprise Hotspot</h3>
+                            <p class="text-slate-400 text-xs mb-4 p2-d">Implementasi sistem login Hotspot Mikrotik dengan manajemen bandwidth dinamis.</p>
+                        </div>
+                    </div>
+                    <div class="glass-card p-6 rounded-3xl flex flex-col gap-4">
+                        <div class="h-40 bg-purple-900/20 rounded-2xl border border-purple-500/20 flex items-center justify-center">
+                            <i data-lucide="gauge" class="w-12 h-12 text-purple-400 opacity-50"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold mb-2 p3-t">Network Dashboard</h3>
+                            <p class="text-slate-400 text-xs mb-4 p3-d">Visualisasi data monitoring jaringan dari router melalui API.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bagian 4: Contact -->
+        <section id="contact">
+            <div class="max-w-xl w-full">
+                <div class="glass-card p-10 rounded-[3rem] border border-blue-500/30 shadow-2xl shadow-blue-900/10">
+                    <h2 class="text-3xl font-bold mb-8 text-center text-blue-400" id="contact-title">Kirim Pesan</h2>
+                    <form class="space-y-6" onsubmit="event.preventDefault();">
+                        <div>
+                            <label class="block text-sm font-medium mb-2 text-slate-300 lbl-name">Nama Lengkap</label>
+                            <input type="text" class="w-full px-4 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all" id="ph-name" placeholder="Masukkan namamu">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2 text-slate-300 lbl-email">Email</label>
+                            <input type="email" class="w-full px-4 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all" placeholder="email@contoh.com">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2 text-slate-300 lbl-msg">Pesan</label>
+                            <textarea rows="4" class="w-full px-4 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all" id="ph-msg" placeholder="Tulis pesanmu di sini..."></textarea>
+                        </div>
+                        <button class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-4 rounded-xl transition-all shadow-lg shadow-blue-900/20 btn-send">
+                            Kirim Sinyal
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="py-10 border-t border-blue-900/20 bg-slate-950/80 text-center">
+            <p class="text-slate-500" id="footer-text">© 2024 Maulana Adzhar | Ruang Angkasa Digital.</p>
+        </footer>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        const content = {
+            id: {
+                heroTitle: "Maulana Adzhar",
+                heroDesc: "Lulusan SMK Cyber Media Jakarta. Pakar Infrastruktur Jaringan & Pengembang Antarmuka Web 3D masa depan.",
+                btnProjects: "Mulai Eksplorasi",
+                btnContactHero: "Hubungi Saya",
+                skillsTitle: "Kemampuan Teknis",
+                skill1Title: "Networking",
+                skill1Desc: "Manajemen jaringan Cisco & Mikrotik tingkat lanjut untuk sekolah dan industri.",
+                skill2Title: "Modern Web",
+                skill2Desc: "Pengembangan situs interaktif menggunakan React, Tailwind, dan library 3D terbaru.",
+                skill3Title: "System Monitoring",
+                skill3Desc: "Pemantauan infrastruktur IT secara real-time untuk performa maksimal.",
+                projectsTitle: "Proyek Unggulan",
+                contactTitle: "Kirim Pesan",
+                footerText: "© 2024 Maulana Adzhar | Ruang Angkasa Digital.",
+                navHome: "Beranda", navSkills: "Keahlian", navProjects: "Proyek", navContact: "Kontak",
+                lblName: "Nama Lengkap", phName: "Masukkan namamu", lblMsg: "Pesan", phMsg: "Tulis pesanmu...", btnSend: "Kirim Sinyal"
+            },
+            en: {
+                heroTitle: "Maulana Adzhar",
+                heroDesc: "Cyber Media Jakarta Graduate. Network Infrastructure Expert & Future 3D Web Interface Developer.",
+                btnProjects: "Start Exploration",
+                btnContactHero: "Contact Me",
+                skillsTitle: "Technical Skills",
+                skill1Title: "Networking",
+                skill1Desc: "Advanced Cisco & Mikrotik network management for education and industry.",
+                skill2Title: "Modern Web",
+                skill2Desc: "Interactive site development using React, Tailwind, and the latest 3D libraries.",
+                skill3Title: "System Monitoring",
+                skill3Desc: "Real-time IT infrastructure monitoring for maximum performance.",
+                projectsTitle: "Featured Projects",
+                contactTitle: "Send Message",
+                footerText: "© 2024 Maulana Adzhar | Digital Deep Space.",
+                navHome: "Home", navSkills: "Skills", navProjects: "Projects", navContact: "Contact",
+                lblName: "Full Name", phName: "Your name", lblMsg: "Message", phMsg: "Type here...", btnSend: "Send Signal"
+            },
+            jp: {
+                heroTitle: "マウラナ・アズハル",
+                heroDesc: "Cyber Media Jakarta卒。ネットワークインフラの専門家であり、次世代の3Dウェブ開発者。",
+                btnProjects: "探索を開始",
+                btnContactHero: "お問い合わせ",
+                skillsTitle: "技術スキル",
+                skill1Title: "ネットワーキング",
+                skill1Desc: "学校や産業向けの高度なCiscoおよびMikrotikネットワーク管理。",
+                skill2Title: "モダンウェブ",
+                skill2Desc: "React、Tailwind、最新の3Dライブラリを使用した対話型サイト開発。",
+                skill3Title: "システム監視",
+                skill3Desc: "パフォーマンスを最大化するためのリアルタイムITインフラ監視。",
+                projectsTitle: "主なプロジェクト",
+                contactTitle: "メッセージを送る",
+                footerText: "© 2024 マウラナ・アズハル | デジタル宇宙。",
+                navHome: "ホーム", navSkills: "スキル", navProjects: "プロジェクト", navContact: "連絡先",
+                lblName: "氏名", phName: "名前を入力", lblMsg: "メッセージ", phMsg: "ここに書いて...", btnSend: "信号を送信"
+            },
+            kr: {
+                heroTitle: "마울라나 아즈하르",
+                heroDesc: "Cyber Media Jakarta 졸업. 네트워크 인프라 전문가 및 차세대 3D 웹 인터페이스 개발자.",
+                btnProjects: "탐사 시작",
+                btnContactHero: "문의하기",
+                skillsTitle: "기술 역량",
+                skill1Title: "네트워킹",
+                skill1Desc: "학교 및 산업을 위한 고급 Cisco 및 Mikrotik 네트워크 관리.",
+                skill2Title: "모던 웹",
+                skill2Desc: "React, Tailwind 및 최신 3D 라이브러리를 사용한 인터랙티브 사이트 개발.",
+                skill3Title: "시스템 모니터링",
+                skill3Desc: "최대 성능을 위한 실시간 IT 인프라 모니터링.",
+                projectsTitle: "주요 프로젝트",
+                contactTitle: "메시지 보내기",
+                footerText: "© 2024 마울라나 아즈하르 | 디지털 우주 공간.",
+                navHome: "홈", navSkills: "기술", navProjects: "프로젝트", navContact: "연락처",
+                lblName: "성함", phName: "이름 입력", lblMsg: "메시지", phMsg: "여기에 작성...", btnSend: "신호 보내기"
+            },
+            de: {
+                heroTitle: "Maulana Adzhar",
+                heroDesc: "Absolvent der Cyber Media Jakarta. Experte für Netzwerkinfrastruktur & 3D-Webentwickler der Zukunft.",
+                btnProjects: "Exploration starten",
+                btnContactHero: "Kontaktieren Sie mich",
+                skillsTitle: "Technische Fähigkeiten",
+                skill1Title: "Vernetzung",
+                skill1Desc: "Fortgeschrittenes Cisco- & Mikrotik-Netzwerkmanagement für Bildung und Industrie.",
+                skill2Title: "Modernes Web",
+                skill2Desc: "Entwicklung interaktiver Websites mit React, Tailwind und 3D-Bibliotheken.",
+                skill3Title: "Systemüberwachung",
+                skill3Desc: "Echtzeit-IT-Infrastrukturüberwachung für maximale Leistung.",
+                projectsTitle: "Top-Projekte",
+                contactTitle: "Nachricht senden",
+                footerText: "© 2024 Maulana Adzhar | Digitaler Weltraum.",
+                navHome: "Start", navSkills: "Skills", navProjects: "Projekte", navContact: "Kontakt",
+                lblName: "Name", phName: "Ihr Name", lblMsg: "Nachricht", phMsg: "Schreiben Sie hier...", btnSend: "Signal senden"
+            },
+            ar: {
+                heroTitle: "مولانا أزهر",
+                heroDesc: "خريج Cyber Media Jakarta. خبير في البنية التحتية للشبكات ومطور واجهات ويب ثلاثية الأبعاد.",
+                btnProjects: "ابدأ الاستكشاف",
+                btnContactHero: "اتصل بي",
+                skillsTitle: "المهارات التقنية",
+                skill1Title: "الشبكات",
+                skill1Desc: "إدارة متقدمة لشبكات Cisco و Mikrotik للمدارس والصناعة.",
+                skill2Title: "الويب الحديث",
+                skill2Desc: "تطوير مواقع تفاعلية باستخدام React و Tailwind وأحدث مكتبات 3D.",
+                skill3Title: "مراقبة الأنظمة",
+                skill3Desc: "مراقبة البنية التحتية لتكنولوجيا المعلومات في الوقت الفعلي.",
+                projectsTitle: "المشاريع المميزة",
+                contactTitle: "أرسل رسالة",
+                footerText: "© 2024 مولانا أزهر | الفضاء الرقمي.",
+                navHome: "الرئيسية", navSkills: "المهارات", navProjects: "المشاريع", navContact: "اتصل بنا",
+                lblName: "الاسم الكامل", phName: "أدخل اسمك", lblMsg: "الرسالة", phMsg: "اكتب رسالتك هنا...", btnSend: "إرسال الإشارة"
+            }
+        };
+
+        function changeLang(lang) {
+            const l = content[lang];
+            const main = document.getElementById('main-content');
+            
+            if (lang === 'ar') {
+                main.classList.add('rtl');
+            } else {
+                main.classList.remove('rtl');
+            }
+
+            document.getElementById('hero-title').innerText = l.heroTitle;
+            document.getElementById('hero-desc').innerText = l.heroDesc;
+            document.getElementById('btn-projects').innerText = l.btnProjects;
+            document.getElementById('btn-contact-hero').innerText = l.btnContactHero;
+            document.getElementById('skills-title').innerText = l.skillsTitle;
+            document.getElementById('skill-1-title').innerText = l.skill1Title;
+            document.getElementById('skill-1-desc').innerText = l.skill1Desc;
+            document.getElementById('skill-2-title').innerText = l.skill2Title;
+            document.getElementById('skill-2-desc').innerText = l.skill2Desc;
+            document.getElementById('skill-3-title').innerText = l.skill3Title;
+            document.getElementById('skill-3-desc').innerText = l.skill3Desc;
+            document.getElementById('projects-title').innerText = l.projectsTitle;
+            document.getElementById('contact-title').innerText = l.contactTitle;
+            document.getElementById('footer-text').innerText = l.footerText;
+            
+            document.querySelector('.nav-home').innerText = l.navHome;
+            document.querySelector('.nav-skills').innerText = l.navSkills;
+            document.querySelector('.nav-projects').innerText = l.navProjects;
+            document.querySelector('.nav-contact').innerText = l.navContact;
+
+            document.querySelector('.lbl-name').innerText = l.lblName;
+            document.querySelector('.lbl-msg').innerText = l.lblMsg;
+            document.getElementById('ph-name').placeholder = l.phName;
+            document.getElementById('ph-msg').placeholder = l.phMsg;
+            document.querySelector('.btn-send').innerText = l.btnSend;
+
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`btn-${lang}`).classList.add('active');
+        }
+
+        // --- THREE.JS ENGINE ---
+        let scene, camera, renderer, stars, astronautSquad = [];
+        let sun, earth, moon, earthGroup, saturnGroup;
+        let mouseX = 0, mouseY = 0;
+
+        function init() {
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 12;
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+            // Bintang-bintang
+            const starGeo = new THREE.BufferGeometry();
+            const starPos = [];
+            for(let i=0; i<8000; i++) starPos.push((Math.random()-0.5)*120, (Math.random()-0.5)*120, (Math.random()-0.5)*120);
+            starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPos, 3));
+            stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.05, transparent: true }));
+            scene.add(stars);
+
+            // Matahari
+            sun = new THREE.Mesh(new THREE.SphereGeometry(4, 64, 64), new THREE.MeshBasicMaterial({ color: 0xfffcf0 }));
+            sun.position.set(-25, 12, -30);
+            scene.add(sun);
+            const sunLight = new THREE.PointLight(0xffffff, 2.5, 200);
+            sunLight.position.copy(sun.position);
+            scene.add(sunLight);
+
+            // Bumi & Bulan
+            earthGroup = new THREE.Group();
+            earth = new THREE.Mesh(new THREE.SphereGeometry(2.5, 64, 64), new THREE.MeshStandardMaterial({ color: 0x0a2a66, metalness: 0.4, roughness: 0.7 }));
+            earthGroup.add(earth);
+            moon = new THREE.Mesh(new THREE.SphereGeometry(0.6, 32, 32), new THREE.MeshStandardMaterial({ color: 0xaaaaaa, roughness: 0.9 }));
+            earthGroup.add(moon);
+            earthGroup.position.set(13, -2, -6);
+            scene.add(earthGroup);
+
+            // Saturnus
+            saturnGroup = new THREE.Group();
+            saturnGroup.add(new THREE.Mesh(new THREE.SphereGeometry(1.8, 64, 64), new THREE.MeshStandardMaterial({ color: 0xd9ba8c })));
+            const ring = new THREE.Mesh(new THREE.RingGeometry(2.3, 4.2, 128), new THREE.MeshStandardMaterial({ color: 0x8a765a, side: THREE.DoubleSide, transparent: true, opacity: 0.7 }));
+            ring.rotation.x = Math.PI / 2.2;
+            saturnGroup.add(ring);
+            saturnGroup.position.set(-18, -10, -20);
+            scene.add(saturnGroup);
+
+            // Fungsi Membuat Astronot Realistis
+            const createRealisticAstronaut = (pos, scale) => {
+                const group = new THREE.Group();
+                const suitMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4, metalness: 0.1 });
+                const jointMat = new THREE.MeshStandardMaterial({ color: 0x333333, roughness: 0.9 });
+                const goldVisorMat = new THREE.MeshPhongMaterial({ color: 0xffcc33, shininess: 300, reflectivity: 1 });
+
+                // Tubuh Utama
+                const body = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.7, 0.4), suitMat);
+                group.add(body);
+
+                // Backpack (Life Support)
+                const pack = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.6, 0.3), suitMat);
+                pack.position.z = -0.3;
+                group.add(pack);
+
+                // Kepala & Helm
+                const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.32, 32, 32), suitMat);
+                helmet.position.y = 0.6;
+                group.add(helmet);
+
+                const visor = new THREE.Mesh(new THREE.SphereGeometry(0.28, 32, 32, 0, Math.PI * 2, 0, Math.PI / 2), goldVisorMat);
+                visor.position.set(0, 0.6, 0.12);
+                visor.rotation.x = Math.PI / 2;
+                group.add(visor);
+
+                // Lengan
+                const createLimb = (side, isLeg) => {
+                    const limb = new THREE.Group();
+                    const top = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.09, 0.4), suitMat);
+                    top.position.y = -0.2;
+                    const joint = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 16), jointMat);
+                    joint.position.y = -0.4;
+                    const bottom = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.4), suitMat);
+                    bottom.position.y = -0.6;
+                    limb.add(top, joint, bottom);
+                    
+                    if (isLeg) {
+                        const foot = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.1, 0.3), suitMat);
+                        foot.position.y = -0.85;
+                        limb.add(foot);
+                    }
+                    return limb;
+                };
+
+                const armL = createLimb(-1, false); armL.position.set(-0.35, 0.3, 0); armL.rotation.z = 0.5;
+                const armR = createLimb(1, false); armR.position.set(0.35, 0.3, 0); armR.rotation.z = -0.5;
+                const legL = createLimb(-1, true); legL.position.set(-0.2, -0.35, 0);
+                const legR = createLimb(1, true); legR.position.set(0.2, -0.35, 0);
+
+                group.add(armL, armR, legL, legR);
+                group.position.copy(pos);
+                group.scale.set(scale, scale, scale);
+                group.userData = { 
+                    offset: Math.random() * 50, 
+                    speed: 0.15 + Math.random() * 0.2,
+                    rotSpeed: (Math.random() - 0.5) * 0.01
+                };
+                astronautSquad.push(group);
+                scene.add(group);
+            };
+
+            // Menambahkan Tim Astronot
+            createRealisticAstronaut(new THREE.Vector3(-4, 3, 2), 1.0);
+            createRealisticAstronaut(new THREE.Vector3(6, -4, -2), 0.7);
+            createRealisticAstronaut(new THREE.Vector3(-1, -6, 4), 0.5);
+
+            scene.add(new THREE.AmbientLight(0xffffff, 0.4));
+
+            window.addEventListener('resize', onResize);
+            document.addEventListener('mousemove', (e) => {
+                mouseX = (e.clientX - window.innerWidth/2) / 300;
+                mouseY = (e.clientY - window.innerHeight/2) / 300;
+            });
+            animate();
+        }
+
+        function onResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const time = Date.now() * 0.001;
+            camera.position.x += (mouseX - camera.position.x) * 0.05;
+            camera.position.y += (-mouseY - camera.position.y) * 0.05;
+            camera.lookAt(0,0,0);
+            
+            if(earth) earth.rotation.y += 0.002;
+            if(moon) {
+                moon.position.x = Math.cos(time * 0.2) * 8;
+                moon.position.z = Math.sin(time * 0.2) * 8;
+            }
+            
+            astronautSquad.forEach(a => {
+                a.position.y += Math.sin(time * a.userData.speed + a.userData.offset) * 0.015;
+                a.position.x += Math.cos(time * 0.1 + a.userData.offset) * 0.005;
+                a.rotation.y += 0.001 + a.userData.rotSpeed;
+                a.rotation.z += a.userData.rotSpeed * 0.5;
+            });
+            
+            renderer.render(scene, camera);
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
